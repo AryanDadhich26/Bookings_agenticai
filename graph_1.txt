@@ -1,0 +1,25 @@
+graph TD
+    A[Start Node: Parse User Query] --> B[Validation Node: Check Required Info]
+    B -->|Complete| C[Intent Router Node]
+    B -->|Missing Info| D[HITL: Ask User for Details]
+    D -->|User Responds| B  // Loop back to re-validate
+    C -->|Flight| E1[Flight Search Sub-Node]
+    C -->|Train| E2[Train Search Sub-Node]
+    C -->|Bus| E3[Bus Search Sub-Node]
+    C -->|Hotel| E4[Hotel Search Sub-Node]
+    C -->|Event| E5[Event Search Sub-Node]
+    E1 & E2 & E3 & E4 & E5 --> F[Present Options Node: Aggregate Results]
+    F --> G[HITL: User Selects Options]
+    G --> H[Granular User Confirmation Node: Per-Item Yes/No]
+    H -->|Yes: Flight| I1[Flight Booking Sub-Node]
+    H -->|Yes: Train| I2[Train Booking Sub-Node]
+    H -->|Yes: Bus| I3[Bus Booking Sub-Node]
+    H -->|Yes: Hotel| I4[Hotel Booking Sub-Node]
+    H -->|Yes: Event| I5[Event Booking Sub-Node]
+    H -->|Modify: Specific Item| E1  // Or to relevant E2/E3/etc.
+    H -->|All No| J[End: Cancelled]
+    I1 & I2 & I4 & I5 -->|Success| K[Confirmation/Output Node: Aggregate Booked Items]
+    I1 & I2 & I3 & I4 & I5 -->|Fail| L[Error Handler Node: Per-Item]
+    L -->|Retry Specific| C  // Or to specific sub-nodes
+    L -->|Abort| M[End: Error]
+    K --> N[End: Success: Partial OK]
